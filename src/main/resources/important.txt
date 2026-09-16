@@ -9,3 +9,25 @@ docker run -d \
   mysql:8.0
 
 docker exec -it mysql-urlshrtener mysql -uappuser -papppass123 -D urlshrtenerdb
+
+
+{
+  "username": "sarah_adm1n",
+  "email": "sarah.admin@company.com",
+  "role": ["ROLE_ADMIN", "ROLE_USER"],
+  "password": "Admin@2026#Secure"
+}
+
+{
+  "username": "mike_traveler",
+  "email": "mike.traveler@gmail.com",
+  "role": ["ROLE_USER"],
+  "password": "MikeTravel!2026"
+}
+
+{
+  "username": "emma_mod",
+  "email": "emma.moderator@platform.com",
+  "role": ["ROLE_MODERATOR", "ROLE_USER"],
+  "password": "ModPower#456"
+}
