@@ -89,6 +89,7 @@ Open `http://localhost:8080/<shortUrl>` in a browser to follow the short link.
 | `src/main/resources/important.txt` | MySQL container commands and sample users for testing |
 | `Dockerfile` | MySQL 8 image with the application's database and user |
 | `k8s/` | Kubernetes manifests for MySQL |
+| `.github/workflows/ci.yml` | CI: builds and tests every push to `main` and every pull request, with MySQL as a service |
 | `docs/url-shortener.md` | Scope, architecture, API, and data model |
 | `docs/development-plan.md` | Known issues and planned steps |
 

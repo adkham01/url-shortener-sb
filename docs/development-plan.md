@@ -1,7 +1,8 @@
 # URL Shortener: development plan
 
 Status: The core API works: registration, sign-in, short URL creation,
-redirects, and click analytics. Step 1, security fixes, is next.
+redirects, and click analytics. A CI workflow builds and tests every push
+to `main` and every pull request. Step 1, security fixes, is next.
 
 Date: 2026-12-01.
 
@@ -40,7 +41,7 @@ application works today. The step sizes are relative, not time estimates.
 | Step | Delivers | Done when | Size |
 | --- | --- | --- | --- |
 | 1. Security fixes | Owner check on analytics; only `http` and `https` URLs accepted | A user gets `404` for another user's link analytics, and `javascript:` URLs are rejected with `400` | S |
-| 2. Configuration and test database | Secrets from environment variables; tests without a local MySQL | `git grep` finds no passwords or secrets, and `./mvnw test` passes on a machine without MySQL | S |
+| 2. Configuration and test database | Secrets from environment variables; tests without a local MySQL; CI without the MySQL service | `git grep` finds no passwords or secrets, and `./mvnw test` passes on a machine without MySQL and in CI | S |
 | 3. Error handling and data integrity | `404` for unknown codes, `409` for duplicate users, unique `SecureRandom` codes, atomic click counts | No endpoint returns `500` for bad input, and concurrent redirects count every click | M |
 | 4. Cleanup | One date format, request DTO, no `role` field, no `/api/urls/test` | The API section of the project guide has no special cases or debugging endpoints | S |
 | 5. Tests | Service unit tests and `@WebMvcTest` controller tests | Every endpoint has passing tests, including auth failures and validation errors | M |
@@ -70,4 +71,3 @@ other.
 - OpenAPI documentation with springdoc.
 - Flyway migrations instead of `ddl-auto: update`.
 - More click details, such as referrer, country, or device.
-- CI that runs the tests on every push.
