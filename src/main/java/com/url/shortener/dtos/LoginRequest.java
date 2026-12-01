@@ -1,9 +1,9 @@
 package com.url.shortener.dtos;
 
-import lombok.Data;
+import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.validation.constraints.NotBlank;
 
-@Data
-public class LoginRequest {
-    private String username;
-    private String password;
+public record LoginRequest(
+        @Schema(example = "ada") @NotBlank String username,
+        @Schema(example = "change-me-123") @NotBlank String password) {
 }

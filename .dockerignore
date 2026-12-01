@@ -1,0 +1,11 @@
+.git
+.github
+.idea
+.vscode
+.env
+target
+docs
+k8s
+*.md
+justfile
+compose.yaml

@@ -1,23 +1,82 @@
+# Settings come from environment variables. For local runs, `just env` writes
+# them to .env, which is imported below and never committed.
 spring:
   application:
     name: url-shortener-sb
+  config:
+    import: optional:file:.env[.properties]
+  threads:
+    virtual:
+      enabled: true
   datasource:
-    url: jdbc:mysql://localhost:3306/urlshrtenerdb
-    username: appuser
-    password: apppass123
+    # DB_* wins when set (Kubernetes); otherwise the MYSQL_* names from .env.
+    url: ${DB_URL:jdbc:mysql://localhost:3306/${MYSQL_DATABASE:urlshrtenerdb}?rewriteBatchedStatements=true}
+    username: ${DB_USERNAME:${MYSQL_USER:appuser}}
+    password: ${DB_PASSWORD:${MYSQL_PASSWORD:}}
+    hikari:
+      maximum-pool-size: ${DB_POOL_SIZE:20}
   jpa:
+    open-in-view: false
     hibernate:
-      ddl-auto: update  
-    properties:
-      hibernate:
-        dialect: org.hibernate.dialect.MySQLDialect
-        format_sql: true
-        use_sql_comments: true
-    show-sql: true
+      # Flyway owns the schema (src/main/resources/db/migration); Hibernate only checks it.
+      ddl-auto: validate
+  flyway:
+    # A database created by the old ddl-auto setup is marked as version 1, so
+    # only the newer migrations run on it.
+    baseline-on-migrate: true
+    baseline-version: 1
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+  cache:
+    # Set CACHE_TYPE=simple to run without Redis (single instance only).
+    type: ${CACHE_TYPE:redis}
+    cache-names: links
+    redis:
+      time-to-live: ${LINK_CACHE_TTL:1h}
+
+server:
+  port: ${PORT:8080}
+  shutdown: graceful
+
+# Health, info, and Prometheus metrics on a separate port that isn't exposed publicly.
+management:
+  server:
+    port: ${MANAGEMENT_PORT:8081}
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+# OpenAPI document at /v3/api-docs and Swagger UI at /swagger-ui.html.
+# Set OPENAPI_ENABLED=false to hide both, for example in production.
+springdoc:
+  api-docs:
+    enabled: ${OPENAPI_ENABLED:true}
+  swagger-ui:
+    enabled: ${OPENAPI_ENABLED:true}
+    operations-sorter: method
+    tags-sorter: alpha
+  default-produces-media-type: application/json
+
 security:
   jwt:
-    secret: a904480183307247b6aea97544678529b7c1427cf1bf03d2beb6d57022a87b9b
-    expiration: 172800000
+    # Base64, at least 32 bytes. Generate with: openssl rand -base64 32
+    secret: ${JWT_SECRET:}
+    expiration: ${JWT_EXPIRATION_MS:172800000}
   matchers:
     authPattern: /api/auth/**
     urls: /api/urls/**
+
+app:
+  cors:
+    # Comma-separated browser origins, for example http://localhost:5173
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:}
+  clicks:
+    flush-interval: ${CLICK_FLUSH_INTERVAL:PT1S}
+    max-buffered: ${CLICK_MAX_BUFFERED:100000}

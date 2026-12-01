@@ -1,13 +1,24 @@
 package com.url.shortener.dtos;
 
-import lombok.Data;
+import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
 
-import java.util.Set;
+public record RegisterRequest(
+        @Schema(example = "ada")
+        @NotBlank
+        @Size(min = 3, max = 50)
+        @Pattern(regexp = "^[A-Za-z0-9_.-]+$", message = "may contain only letters, digits, '_', '.', and '-'")
+        String username,
 
-@Data
-public class RegisterRequest {
-    private String username;
-    private String email;
-    private Set<String> role;
-    private String password;
+        @Schema(example = "ada@example.com")
+        @NotBlank @Email @Size(max = 255)
+        String email,
+
+        // BCrypt uses only the first 72 bytes of a password.
+        @Schema(example = "change-me-123")
+        @NotBlank @Size(min = 8, max = 72)
+        String password) {
 }
