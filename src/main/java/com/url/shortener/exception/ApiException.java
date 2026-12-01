@@ -3,7 +3,6 @@ package com.url.shortener.exception;
 import lombok.Getter;
 import org.springframework.http.HttpStatus;
 
-/** An error that maps directly to an HTTP status and a message for the client. */
 @Getter
 public class ApiException extends RuntimeException {
     private final HttpStatus status;

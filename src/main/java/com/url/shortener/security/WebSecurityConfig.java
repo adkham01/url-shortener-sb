@@ -40,7 +40,6 @@ public class WebSecurityConfig {
     @Value("${app.cors.allowed-origins:}")
     private List<String> allowedOrigins;
 
-    /** With UserDetailsServiceImpl, Spring builds the username/password sign-in from this. */
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
@@ -69,7 +68,6 @@ public class WebSecurityConfig {
         return http.build();
     }
 
-    /** Browser origins allowed to call the API, from CORS_ALLOWED_ORIGINS (comma-separated). */
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration config = new CorsConfiguration();

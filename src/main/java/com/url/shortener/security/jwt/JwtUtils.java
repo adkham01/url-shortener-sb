@@ -62,7 +62,6 @@ public class JwtUtils {
                 .compact();
     }
 
-    /** The user in a valid token, or empty when the token is invalid, expired, or from an older version. */
     public Optional<UserDetailsImpl> parse(String token) {
         try {
             Claims claims = Jwts.parser().verifyWith(key).build().parseSignedClaims(token).getPayload();

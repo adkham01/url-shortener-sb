@@ -7,7 +7,6 @@ import lombok.Setter;
 
 import java.time.LocalDateTime;
 
-/** One redirect. Rows are inserted in batches by ClickRecorder. */
 @Entity
 @Getter
 @Setter

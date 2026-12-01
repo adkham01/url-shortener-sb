@@ -7,7 +7,6 @@ import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.mysql.MySQLContainer;
 import org.testcontainers.utility.DockerImageName;
 
-/** Real MySQL and Redis in Docker, wired into Spring automatically. */
 @TestConfiguration(proxyBeanMethods = false)
 public class TestcontainersConfiguration {
 

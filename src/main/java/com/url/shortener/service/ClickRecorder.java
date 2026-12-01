@@ -17,14 +17,6 @@ import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
 
-/**
- * Takes clicks off the redirect path. A redirect only adds the click to an
- * in-memory buffer; every second the buffer is written to MySQL as one batch
- * insert plus one atomic counter update per link.
- *
- * Trade-off: clicks still in the buffer are lost if the process is killed
- * (a normal shutdown flushes them). See the development plan for a durable queue.
- */
 @Slf4j
 @Component
 public class ClickRecorder {
@@ -65,7 +57,6 @@ public class ClickRecorder {
         }
     }
 
-    /** Writes every buffered click. Returns how many were written. */
     public synchronized int flush() {
         int total = 0;
         List<Click> batch;
@@ -99,7 +90,6 @@ public class ClickRecorder {
                 .collect(Collectors.groupingBy(Click::urlMappingId, Collectors.counting()))
                 .entrySet());
         transactions.executeWithoutResult(status -> {
-            // INSERT ... SELECT skips clicks for links deleted since the redirect.
             jdbc.batchUpdate(
                     "INSERT INTO click_event (url_mapping_id, click_date) SELECT id, ? FROM url_mapping WHERE id = ?",
                     batch, batch.size(), (ps, click) -> {

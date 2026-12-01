@@ -4,10 +4,6 @@ import org.springframework.stereotype.Component;
 
 import java.security.SecureRandom;
 
-/**
- * Random 8-character codes from 62 characters: about 2.2 * 10^14 possibilities,
- * so collisions are rare and are retried by UrlMappingService.
- */
 @Component
 public class ShortCodeGenerator {
     static final String ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";

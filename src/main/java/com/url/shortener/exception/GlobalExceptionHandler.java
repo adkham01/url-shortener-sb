@@ -16,10 +16,6 @@ import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExcep
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-/**
- * Every error is returned as an RFC 9457 problem detail:
- * {"type", "title", "status", "detail", "instance"}, plus "errors" for validation failures.
- */
 @RestControllerAdvice
 public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 

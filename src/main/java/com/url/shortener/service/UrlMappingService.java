@@ -34,7 +34,6 @@ public class UrlMappingService {
     static final int MAX_PAGE_SIZE = 100;
     static final long MAX_RANGE_DAYS = 366;
 
-    /** Custom codes that would clash with application paths. Compared in lower case. */
     static final Set<String> RESERVED_CODES = Set.of(
             "api", "actuator", "error", "health", "login", "register", "short",
             "myurls", "totalclicks", "analytics", "favicon.ico", "robots.txt",
@@ -66,13 +65,11 @@ public class UrlMappingService {
             }
         }
 
-        // Each attempt runs in its own transaction, so a collision can be retried.
         for (int attempt = 1; attempt <= MAX_GENERATE_ATTEMPTS; attempt++) {
             try {
                 return toDto(save(originalUrl, codeGenerator.generate(), request.expiresAt(), user),
                         user.getUsername());
-            } catch (DataIntegrityViolationException collision) {
-                // Try another code.
+            } catch (DataIntegrityViolationException ignored) {
             }
         }
         throw new ApiException(HttpStatus.SERVICE_UNAVAILABLE, "Could not generate a unique short code; try again");
@@ -108,7 +105,6 @@ public class UrlMappingService {
             clickEventRepository.deleteByUrlMappingId(mapping.getId());
             urlMappingRepository.deleteById(mapping.getId());
         });
-        // Evict after the commit, so a concurrent redirect can't cache the deleted link again.
         linkLookup.evict(shortUrl);
     }
 
@@ -135,7 +131,6 @@ public class UrlMappingService {
         return urlMappingRepository.saveAndFlush(mapping);
     }
 
-    /** Another user's link is reported as not found, so codes can't be probed. */
     private UrlMapping findOwned(String shortUrl, UserDetailsImpl user) {
         return urlMappingRepository.findByShortUrlAndUserId(shortUrl, user.getId())
                 .orElseThrow(() -> ApiException.notFound("Short URL not found: " + shortUrl));

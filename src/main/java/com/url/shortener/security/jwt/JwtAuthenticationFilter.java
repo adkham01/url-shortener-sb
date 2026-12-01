@@ -12,11 +12,6 @@ import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
 
-/**
- * Signs the request in from a valid bearer token. The user comes from the token's
- * claims, so authenticated requests don't need a database lookup. Requests with
- * a missing or invalid token continue anonymously and protected paths return 401.
- */
 @RequiredArgsConstructor
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
     private final JwtUtils jwtUtils;

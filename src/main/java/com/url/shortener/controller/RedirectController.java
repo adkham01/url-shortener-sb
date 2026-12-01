@@ -24,10 +24,6 @@ import org.springframework.web.bind.annotation.RestController;
 import java.net.URI;
 import java.time.LocalDateTime;
 
-/**
- * The hot path: a cache lookup and an in-memory click record. Returns 302 with
- * no-store, so browsers come back on every visit and every click is counted.
- */
 @RestController
 @RequiredArgsConstructor
 @Tag(name = "Redirect", description = "Follow a short link")

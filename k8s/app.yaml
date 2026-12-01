@@ -17,8 +17,6 @@ spec:
       terminationGracePeriodSeconds: 30
       containers:
         - name: api
-          # `just k8s-up` replaces IMAGE_TAG with the git commit it built.
-          # For a remote cluster, push the image to a registry and use its full name.
           image: url-shortener-sb:IMAGE_TAG
           imagePullPolicy: IfNotPresent
           ports:
@@ -73,7 +71,6 @@ spec:
       targetPort: http
       nodePort: 30080
 ---
-# Adds API pods under load (2 to 10). Needs metrics-server in the cluster.
 apiVersion: autoscaling/v2
 kind: HorizontalPodAutoscaler
 metadata:

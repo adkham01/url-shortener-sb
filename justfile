@@ -1,10 +1,5 @@
-# URL Shortener tasks. Run `just` to list them.
-
-# Images are tagged with the current git commit, plus "-dirty" when there are
-# uncommitted changes. compose.yaml reads IMAGE_TAG.
 export IMAGE_TAG := `git describe --always --dirty`
 image := "url-shortener-sb:" + IMAGE_TAG
-# Use the Maven wrapper when its settings are present, otherwise a local Maven.
 mvn := if path_exists(".mvn/wrapper/maven-wrapper.properties") == "true" { "./mvnw" } else { "mvn" }
 
 # List the recipes

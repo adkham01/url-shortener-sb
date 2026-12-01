@@ -9,11 +9,6 @@ import io.swagger.v3.oas.models.security.SecurityScheme;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
-/**
- * The OpenAPI document at /v3/api-docs and Swagger UI at /swagger-ui.html.
- * Every operation needs a JWT unless it is marked public with an empty
- * {@code @SecurityRequirements}; use "Authorize" in Swagger UI to send one.
- */
 @Configuration
 public class OpenApiConfig {
     public static final String BEARER_AUTH = "bearerAuth";

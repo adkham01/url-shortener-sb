@@ -6,7 +6,6 @@ import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.Locale;
 
-/** Accepts only absolute http and https URLs, so links can't point to javascript:, data:, or file: targets. */
 public final class UrlValidator {
     private UrlValidator() {
     }
