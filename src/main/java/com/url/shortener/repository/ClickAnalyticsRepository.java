@@ -11,10 +11,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 
-/**
- * Clicks per day, counted by the database. Both queries use the
- * (url_mapping_id, click_date) index and never load individual clicks.
- */
 @Repository
 @RequiredArgsConstructor
 public class ClickAnalyticsRepository {

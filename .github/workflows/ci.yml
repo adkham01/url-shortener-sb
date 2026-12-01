@@ -17,8 +17,6 @@ jobs:
           java-version: '25'
           cache: maven
 
-      # Testcontainers starts MySQL and Redis in Docker for the integration tests.
-      # Uses the runner's Maven, because .mvn/ (the wrapper settings) isn't committed.
       - name: Build and test
         run: mvn -B verify
 
@@ -27,6 +25,5 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # Tagged with the commit, like `just build`.
       - name: Build the Docker image
         run: docker build -t "url-shortener-sb:${GITHUB_SHA::7}" .

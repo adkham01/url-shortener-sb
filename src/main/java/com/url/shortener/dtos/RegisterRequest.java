@@ -17,7 +17,6 @@ public record RegisterRequest(
         @NotBlank @Email @Size(max = 255)
         String email,
 
-        // BCrypt uses only the first 72 bytes of a password.
         @Schema(example = "change-me-123")
         @NotBlank @Size(min = 8, max = 72)
         String password) {

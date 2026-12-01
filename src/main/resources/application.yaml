@@ -1,5 +1,3 @@
-# Settings come from environment variables. For local runs, `just env` writes
-# them to .env, which is imported below and never committed.
 spring:
   application:
     name: url-shortener-sb
@@ -9,7 +7,6 @@ spring:
     virtual:
       enabled: true
   datasource:
-    # DB_* wins when set (Kubernetes); otherwise the MYSQL_* names from .env.
     url: ${DB_URL:jdbc:mysql://localhost:3306/${MYSQL_DATABASE:urlshrtenerdb}?rewriteBatchedStatements=true}
     username: ${DB_USERNAME:${MYSQL_USER:appuser}}
     password: ${DB_PASSWORD:${MYSQL_PASSWORD:}}
@@ -18,11 +15,8 @@ spring:
   jpa:
     open-in-view: false
     hibernate:
-      # Flyway owns the schema (src/main/resources/db/migration); Hibernate only checks it.
       ddl-auto: validate
   flyway:
-    # A database created by the old ddl-auto setup is marked as version 1, so
-    # only the newer migrations run on it.
     baseline-on-migrate: true
     baseline-version: 1
   data:
@@ -30,7 +24,6 @@ spring:
       host: ${REDIS_HOST:localhost}
       port: ${REDIS_PORT:6379}
   cache:
-    # Set CACHE_TYPE=simple to run without Redis (single instance only).
     type: ${CACHE_TYPE:redis}
     cache-names: links
     redis:
@@ -40,7 +33,6 @@ server:
   port: ${PORT:8080}
   shutdown: graceful
 
-# Health, info, and Prometheus metrics on a separate port that isn't exposed publicly.
 management:
   server:
     port: ${MANAGEMENT_PORT:8081}
@@ -53,8 +45,6 @@ management:
       probes:
         enabled: true
 
-# OpenAPI document at /v3/api-docs and Swagger UI at /swagger-ui.html.
-# Set OPENAPI_ENABLED=false to hide both, for example in production.
 springdoc:
   api-docs:
     enabled: ${OPENAPI_ENABLED:true}
@@ -66,7 +56,6 @@ springdoc:
 
 security:
   jwt:
-    # Base64, at least 32 bytes. Generate with: openssl rand -base64 32
     secret: ${JWT_SECRET:}
     expiration: ${JWT_EXPIRATION_MS:172800000}
   matchers:
@@ -75,7 +64,6 @@ security:
 
 app:
   cors:
-    # Comma-separated browser origins, for example http://localhost:5173
     allowed-origins: ${CORS_ALLOWED_ORIGINS:}
   clicks:
     flush-interval: ${CLICK_FLUSH_INTERVAL:PT1S}

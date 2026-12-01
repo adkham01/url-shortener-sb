@@ -22,7 +22,6 @@ public class UrlMapping {
     @Column(nullable = false, unique = true, length = 32)
     private String shortUrl;
 
-    // Updated in batches by ClickRecorder, never through this entity.
     @Column(nullable = false, updatable = false, insertable = false)
     private long clickCount;
 

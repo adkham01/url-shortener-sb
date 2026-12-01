@@ -39,12 +39,10 @@ public class UserService {
             User saved = repository.save(user);
             return new UserResponse(saved.getId(), saved.getUsername(), saved.getEmail());
         } catch (DataIntegrityViolationException e) {
-            // Another request registered the same username or email at the same time.
             throw ApiException.conflict("Username or email is already registered");
         }
     }
 
-    /** Throws an AuthenticationException, returned as 401, when the credentials are wrong. */
     public JwtAuthenticationResponse authenticateUser(LoginRequest request) {
         Authentication authentication = authenticationManager.authenticate(
                 UsernamePasswordAuthenticationToken.unauthenticated(request.username(), request.password()));

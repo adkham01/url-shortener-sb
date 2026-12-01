@@ -6,7 +6,6 @@ import jakarta.validation.constraints.Size;
 
 import java.time.LocalDateTime;
 
-/** Fields left out are not changed. */
 public record UpdateUrlRequest(
         @Schema(description = "New target URL", example = "https://example.com/new/target", nullable = true)
         @Size(min = 1, max = 2048)

@@ -11,7 +11,6 @@ import java.io.Serial;
 import java.util.Collection;
 import java.util.List;
 
-/** The signed-in user. Built from the database at login and from the JWT on later requests. */
 @Getter
 @AllArgsConstructor
 public class UserDetailsImpl implements UserDetails {

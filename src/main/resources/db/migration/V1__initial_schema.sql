@@ -1,6 +1,3 @@
--- The schema as Hibernate's ddl-auto created it before Flyway was introduced.
--- Existing databases are baselined at version 1 and skip this script.
-
 CREATE TABLE IF NOT EXISTS users (
     id       BIGINT NOT NULL AUTO_INCREMENT,
     email    VARCHAR(255),

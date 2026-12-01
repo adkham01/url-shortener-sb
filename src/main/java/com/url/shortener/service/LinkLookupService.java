@@ -8,10 +8,6 @@ import org.springframework.stereotype.Service;
 
 import java.util.Optional;
 
-/**
- * Short code to target URL, cached in Redis so most redirects never reach MySQL.
- * Unknown codes aren't cached. Updates and deletes evict the entry.
- */
 @Service
 @RequiredArgsConstructor
 public class LinkLookupService {

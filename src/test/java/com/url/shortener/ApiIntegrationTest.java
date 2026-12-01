@@ -39,7 +39,6 @@ class ApiIntegrationTest {
     @Autowired
     LinkLookupService linkLookup;
 
-    /** A fresh random signing key for each test run, so no secret is stored in the repository. */
     @DynamicPropertySource
     static void jwtSecret(DynamicPropertyRegistry registry) {
         byte[] key = new byte[32];
@@ -220,8 +219,6 @@ class ApiIntegrationTest {
         mvc.perform(get("/swagger-ui/index.html")).andExpect(status().isOk());
     }
 
-    // --- helpers ---
-
     private String signUp() throws Exception {
         String name = uniqueName();
         register(name).andExpect(status().isCreated());
@@ -257,7 +254,6 @@ class ApiIntegrationTest {
         return "user_" + UUID.randomUUID().toString().substring(0, 8);
     }
 
-    /** Builds a flat JSON object from key-value pairs. Values here never contain quotes. */
     private static String json(String... pairs) {
         StringBuilder sb = new StringBuilder("{");
         for (int i = 0; i < pairs.length; i += 2) {
