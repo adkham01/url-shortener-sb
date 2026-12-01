@@ -1,8 +1,8 @@
 # URL Shortener: development plan
 
-Status: The core API works: registration, sign-in, short URL creation,
-redirects, and click analytics. A CI workflow builds and tests every push
-to `main` and every pull request. Step 1, security fixes, is next.
+Status: Steps 1 to 8 and the OpenAPI documentation are done. The API is secure, tested against real MySQL
+and Redis, runs as containers, and scales out behind a load balancer. Step 9,
+rate limiting, is next.
 
 Date: 2026-12-01.
 
@@ -21,53 +21,49 @@ application works today. The step sizes are relative, not time estimates.
 
 | Issue | Where | Suggested fix | Step |
 | --- | --- | --- | --- |
-| `GET /api/urls/analytics/{shortUrl}` returns any link's clicks to any signed-in user | `UrlMappingController.getUrlAnalytics`, `UrlMappingService.getClickEventsByDate` | Look the URL up by short code and user, and return `404` otherwise | 1 |
-| `originalUrl` isn't validated, so any string, including `javascript:` links, can be stored and redirected to | `UrlMappingController.createShortUrl` | Accept only `http` and `https` URLs; return `400` otherwise | 1 |
-| `application.yaml` commits the database password and JWT secret, and `Dockerfile` and `k8s/mysql-secret.yaml` commit MySQL passwords | `src/main/resources/application.yaml`, `Dockerfile`, `k8s/` | Read them from environment variables, keep real values out of git, and change any value used outside local development | 2 |
-| `./mvnw test` needs a running MySQL with the app's credentials | `UrlShortenerSbApplicationTests` | Run tests against H2 or Testcontainers MySQL | 2 |
-| An unknown short code throws `RuntimeException`, so redirects and analytics return `500` instead of `404` | `UrlMappingService` | Add a not-found exception and map it to `404` with `@RestControllerAdvice` | 3 |
-| Registration doesn't check for an existing username or email | `AuthController`, `UserService.registerUser` | Add unique constraints and return `409` for duplicates | 3 |
-| Short codes come from `java.util.Random` with no collision check | `UrlMappingService.generateShortUrl` | Make `shortUrl` unique, use `SecureRandom`, and retry on a collision | 3 |
-| `clickCount` is read, incremented, and saved, so concurrent redirects can lose clicks | `UrlMappingService.findByShortUrl` | Increment it with a single update query | 3 |
-| The analytics endpoints use different date formats | `UrlMappingController` | Use ISO dates such as `2026-11-01` for both, as `totalClicks` does | 4 |
-| The `role` list in `RegisterRequest` is ignored; every user becomes `ROLE_USER` | `AuthController.registerUser` | Remove the field | 4 |
-| `POST /api/urls/test` is a leftover debugging endpoint | `UrlMappingController.test` | Remove it | 4 |
-| `POST /api/urls/short` reads a `Map<String, String>` body | `UrlMappingController.createShortUrl` | Use a request DTO with `@Valid` | 4 |
-| The Docker and Kubernetes files cover MySQL only | `Dockerfile`, `k8s/` | Add a Dockerfile and a Deployment for the API | 6 |
-| `k8s/mysql-secret.yaml` and `k8s/mysql-svc.yaml` were exported from a cluster and include `uid`, `resourceVersion`, and `clusterIP` | `k8s/` | Remove the generated fields so the manifests apply to a new cluster | 6 |
+| The old database password and JWT secret are still in git history, in `application.yaml`, `Dockerfile`, `k8s/mysql-secret.yaml`, and `important.txt` | Git history | Treat those values as public: don't use them anywhere, and use the random ones from `just env` | Now |
+| Sign-in and registration have no rate limit, so passwords can be guessed quickly | `AuthController` | Limit attempts per IP and per username, shared through Redis | 9 |
+| Clicks waiting in the in-memory buffer (up to 1 second) are lost if a process is killed | `ClickRecorder` | Send clicks to a durable queue such as Redis Streams or Kafka | 10 |
+| `click_event` grows by one row per redirect forever | `click_event` table | Keep a daily-counts table and delete or archive raw clicks after a retention period | 10 |
+| `user_id` and `url_mapping_id` allow `NULL` in SQL, because MySQL can't change a column used by a foreign key; the entities require them | `V2` migration | Recreate the foreign keys with known names in a later migration | 11 |
+| Redirects and expiry use the server's local time | `RedirectController`, `ClickRecorder` | Store and compare times in UTC | 11 |
 
 ## 2. Development plan
 
 | Step | Delivers | Done when | Size |
 | --- | --- | --- | --- |
-| 1. Security fixes | Owner check on analytics; only `http` and `https` URLs accepted | A user gets `404` for another user's link analytics, and `javascript:` URLs are rejected with `400` | S |
-| 2. Configuration and test database | Secrets from environment variables; tests without a local MySQL; CI without the MySQL service | `git grep` finds no passwords or secrets, and `./mvnw test` passes on a machine without MySQL and in CI | S |
-| 3. Error handling and data integrity | `404` for unknown codes, `409` for duplicate users, unique `SecureRandom` codes, atomic click counts | No endpoint returns `500` for bad input, and concurrent redirects count every click | M |
-| 4. Cleanup | One date format, request DTO, no `role` field, no `/api/urls/test` | The API section of the project guide has no special cases or debugging endpoints | S |
-| 5. Tests | Service unit tests and `@WebMvcTest` controller tests | Every endpoint has passing tests, including auth failures and validation errors | M |
-| 6. Container workflow | Dockerfile for the API, Docker Compose with MySQL, clean `k8s/` manifests with an API Deployment | `docker compose up` starts the API and database, and `kubectl apply -f k8s/` works on a new cluster | M |
-| 7. Manage links | `DELETE` and `PATCH /api/urls/{shortUrl}` for the owner; pagination for `GET /api/urls/myurls` | A user can change, remove, and page through their own links | M |
-| 8. Custom codes and expiry | Optional custom short code and expiry date on create | A user picks a free code, and an expired link returns `410 Gone` | M |
+| 1. Security fixes ✅ | Owner checks on every link endpoint; only `http` and `https` URLs | Another user's link returns `404`, and `javascript:` URLs return `400` | S |
+| 2. Configuration and tests ✅ | Secrets from `.env` or environment variables; Testcontainers; CI without a database service | No secret in the code, and `mvn verify` passes in CI | S |
+| 3. Errors and data integrity ✅ | Problem-detail errors; `404`, `409`, `410`; unique `SecureRandom` codes with retry; atomic click counts; Flyway migrations | No endpoint returns `500` for bad input | M |
+| 4. Cleanup ✅ | ISO dates for both analytics endpoints; request DTOs with validation; no `role` field or `/api/urls/test` | The API has no special cases or debugging endpoints | S |
+| 5. Tests ✅ | 12 integration tests and 14 unit tests | Every endpoint is tested, including auth failures and validation | M |
+| 6. Containers ✅ | API image, Docker Compose, `justfile`, Kubernetes manifests with probes and an autoscaler | `just up` starts everything, and `just k8s-up` deploys to a cluster | M |
+| 7. Manage links ✅ | `GET`, `PATCH`, and `DELETE /api/urls/{shortUrl}`; paginated `myurls` | A user can change, remove, and page through their links | M |
+| 8. Scale ✅ | Redis redirect cache, buffered batch click writes, SQL analytics, indexes, `302` redirects, virtual threads | A redirect costs one cache read and no database write | M |
+| OpenAPI documentation ✅ | springdoc with Swagger UI, JWT **Authorize**, summaries, examples, and response codes | `/swagger-ui.html` lists every endpoint and can call protected ones | S |
+| 9. Rate limiting | Limits on sign-in, registration, and link creation | Repeated failed sign-ins return `429` | S |
+| 10. Durable click pipeline | Clicks through a queue; daily counts table; raw click retention | No clicks are lost on a crash, and analytics read daily counts | L |
+| 11. Schema and time cleanup | Named foreign keys with `NOT NULL`; UTC timestamps | The schema matches the entities exactly | S |
 
-Dependencies: step 5 is easier after step 2, because tests need their own
-database. Step 6 uses the environment variables from step 2. Step 8 relies on
-the unique short codes from step 3. Steps 7 and 8 are independent of each
-other.
+Dependencies: step 9 uses Redis from step 8. Step 10 replaces the buffer in
+`ClickRecorder` from step 8.
 
 ## 3. Decisions and open questions
 
-| Question | Current proposal | Needed by |
+| Question | Decision or proposal | Needed by |
 | --- | --- | --- |
-| Configuration format | Spring placeholders such as `${DB_PASSWORD}` and `${JWT_SECRET}`, with local values in an ignored `application-local.yaml` | Step 2 |
-| Test database | Testcontainers MySQL, so tests match production; H2 is faster but differs in SQL | Step 2 |
-| Redirect status | Switch from `301` to `302`: browsers cache `301`, so repeat visits aren't counted | Step 3 |
-| Pagination style | `page` and `size` query parameters with a maximum page size, using Spring Data `Pageable` | Step 7 |
-| Custom code rules | Letters, digits, and `-`, 4 to 32 characters, with reserved words such as `api` blocked | Step 8 |
+| Configuration | Decided: environment variables, with `.env` imported for local runs and created by `just env` | Done |
+| Test database | Decided: Testcontainers with MySQL and Redis, so tests match production | Done |
+| Redirect status | Decided: `302` with `Cache-Control: no-store`, so every visit is counted | Done |
+| Image tags | Decided: the git commit, `-dirty` for uncommitted changes | Done |
+| Custom code rules | Decided: 4 to 32 letters, digits, `_`, and `-`, case-sensitive; words such as `api` are reserved | Done |
+| Rate limit store | Proposal: Bucket4j with Redis, so limits hold across instances | Step 9 |
+| API documentation in production | Proposal: keep it on for now; set `OPENAPI_ENABLED=false` if the API shouldn't advertise itself | Before a public launch |
+| Click queue | Proposal: Redis Streams, since Redis is already running; Kafka only at much larger scale | Step 10 |
 
 ## 4. Later work
 
 - A web frontend for signing in, creating links, and viewing click charts.
-- Rate limiting on sign-in, registration, and link creation.
-- OpenAPI documentation with springdoc.
-- Flyway migrations instead of `ddl-auto: update`.
 - More click details, such as referrer, country, or device.
+- QR codes for short links.
+- Publishing the image to a registry from CI.

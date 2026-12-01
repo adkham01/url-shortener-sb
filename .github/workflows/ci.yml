@@ -6,29 +6,8 @@ on:
   pull_request:
 
 jobs:
-  build:
+  test:
     runs-on: ubuntu-latest
-
-    services:
-      mysql:
-        image: mysql:8.0
-        env:
-          # Throwaway database that exists only during the CI run.
-          MYSQL_ALLOW_EMPTY_PASSWORD: 'yes'
-          MYSQL_DATABASE: urlshrtenerdb
-        ports:
-          - 3306:3306
-        options: >-
-          --health-cmd="mysqladmin ping -h localhost"
-          --health-interval=5s
-          --health-timeout=5s
-          --health-retries=20
-
-    env:
-      SPRING_DATASOURCE_URL: jdbc:mysql://localhost:3306/urlshrtenerdb
-      SPRING_DATASOURCE_USERNAME: root
-      SPRING_DATASOURCE_PASSWORD: ''
-
     steps:
       - uses: actions/checkout@v4
 
@@ -38,6 +17,16 @@ jobs:
           java-version: '25'
           cache: maven
 
+      # Testcontainers starts MySQL and Redis in Docker for the integration tests.
       # Uses the runner's Maven, because .mvn/ (the wrapper settings) isn't committed.
       - name: Build and test
         run: mvn -B verify
+
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # Tagged with the commit, like `just build`.
+      - name: Build the Docker image
+        run: docker build -t "url-shortener-sb:${GITHUB_SHA::7}" .

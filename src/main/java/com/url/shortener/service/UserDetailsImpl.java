@@ -2,54 +2,30 @@ package com.url.shortener.service;
 
 import com.url.shortener.models.User;
 import lombok.AllArgsConstructor;
-import lombok.Data;
-import lombok.NoArgsConstructor;
-import org.jspecify.annotations.Nullable;
+import lombok.Getter;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
-import org.springframework.stereotype.Component;
 
+import java.io.Serial;
 import java.util.Collection;
-import java.util.Collections;
+import java.util.List;
 
-@Data
-@Component
-@NoArgsConstructor
+/** The signed-in user. Built from the database at login and from the JWT on later requests. */
+@Getter
 @AllArgsConstructor
 public class UserDetailsImpl implements UserDetails {
-
+    @Serial
     private static final long serialVersionUID = 1L;
 
-    private Long id;
-    private String username;
-    private String email;
-    private String password;
-    private Collection<? extends GrantedAuthority> authorities;
+    private final Long id;
+    private final String username;
+    private final String email;
+    private final String password;
+    private final Collection<? extends GrantedAuthority> authorities;
 
-    public static UserDetailsImpl build(User user){
-        GrantedAuthority authority = new SimpleGrantedAuthority(user.getRole());
-        return new UserDetailsImpl(
-                user.getId(),
-                user.getUsername(),
-                user.getEmail(),
-                user.getPassword(),
-                Collections.singletonList(authority)
-        );
-    }
-
-    @Override
-    public Collection<? extends GrantedAuthority> getAuthorities() {
-        return authorities;
-    }
-
-    @Override
-    public @Nullable String getPassword() {
-        return password;
-    }
-
-    @Override
-    public String getUsername() {
-        return username;
+    public static UserDetailsImpl build(User user) {
+        return new UserDetailsImpl(user.getId(), user.getUsername(), user.getEmail(), user.getPassword(),
+                List.of(new SimpleGrantedAuthority(user.getRole())));
     }
 }

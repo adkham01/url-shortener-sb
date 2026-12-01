@@ -1,15 +1,13 @@
 package com.url.shortener.dtos;
 
-import lombok.Data;
-
 import java.time.LocalDateTime;
 
-@Data
-public class UrlMappingDto {
-    private Long id;
-    private String originalUrl;
-    private String shortUrl;
-    private int clickCount;
-    private LocalDateTime createdDate;
-    private String username;
+public record UrlMappingDto(
+        Long id,
+        String originalUrl,
+        String shortUrl,
+        long clickCount,
+        LocalDateTime createdDate,
+        LocalDateTime expiresAt,
+        String username) {
 }
